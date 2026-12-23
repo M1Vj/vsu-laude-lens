@@ -34,11 +34,12 @@ async function checkPrivacyNotice(context) {
     const page = await open();
     const dialog = page.locator('#privacy-dialog');
     assert.ok(await dialog.evaluate(element => element.matches(':modal')));
-    assert.match(await dialog.innerText(), /doesn[’']t save your MyVSU username or password/i);
-    assert.match(await dialog.innerText(), /server forwards both to MyVSU/i);
+    assert.match(await dialog.innerText(), /doesn[’']t save your username or password/i);
+    assert.match(await dialog.innerText(), /server forwards both to the CumulusOne MyVSU Student Portal/);
     assert.equal((await page.locator('#privacy-continue').innerText()).trim(), 'Got it');
     await dismissPrivacyNotice(page, key);
     assert.ok(await page.isVisible('#welcome'));
+    assert.match(await page.locator('.login-card .muted').innerText(), /CumulusOne MyVSU Student Portal/);
     await assertAbsentAfterReload(page);
     await page.click('#manual-mode');
     await page.click('#logout');

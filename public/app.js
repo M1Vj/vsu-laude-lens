@@ -217,9 +217,9 @@ function sourceLabel() {
   if (sampleMode) return 'Preview · Sample grades';
   if (state.source === 'manual') return 'Manual entry';
   const date = state.syncedAt && new Date(state.syncedAt);
-  if (!date || Number.isNaN(date.getTime())) return 'Imported from MyVSU';
+  if (!date || Number.isNaN(date.getTime())) return 'Imported from the student portal';
   const stamp = date.toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  return 'MyVSU · ' + stamp;
+  return 'Student portal · ' + stamp;
 }
 
 function showCalculation() {
@@ -802,7 +802,7 @@ $('#login-button').disabled = false;
 if (location.protocol === 'file:') {
   $('.login-card').classList.add('offline');
   $('.login-card h2').textContent = 'Try the calculator';
-  $('.login-card .muted').textContent = 'This offline copy works with manual entries. MyVSU sign-in is available only on the live site.';
+  $('.login-card .muted').textContent = 'Enter grades manually here. To import grades from the CumulusOne MyVSU Student Portal, use the live site.';
   $('#username').disabled = true;
   $('#password').disabled = true;
   $('#show-password').disabled = true;
