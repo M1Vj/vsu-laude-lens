@@ -1,6 +1,6 @@
 # VSU Laude Lens
 
-[Open VSU Laude Lens](https://vsu-laude-lens.vercel.app/) to calculate your general weighted average (GWA) and see what grades you need for Latin honors at Visayas State University. Enter subjects manually or import your semesters from MyVSU. The planner shows pending grades separately and lets you adjust PE and NSTP inclusion for your batch.
+[Open VSU Laude Lens](https://vsu-lens.m1vj.com/) to calculate your general weighted average (GWA) and see what grades you need for Latin honors at Visayas State University. Enter subjects manually or import your semesters from MyVSU. The planner shows pending grades separately and lets you adjust PE and NSTP inclusion for your batch.
 
 This is an independent student project. Only the VSU University Registrar can confirm eligibility for honors.
 

@@ -113,6 +113,59 @@ test('approved CORS preflight is narrow and untrusted preflight is denied', asyn
   assert.equal(res.statusCode, 403);
 });
 
+test('custom domain and existing origins pass preflight and POST', async () => {
+  let calls = 0;
+  const handler = createGradesHandler({ client: async () => { calls += 1; return { semesters: [] }; } });
+  const origins = [
+    'https://vsu-lens.m1vj.com',
+    'https://vsu-laude-lens.vercel.app',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ];
+  for (const origin of origins) {
+    let res = makeRes();
+    await handler({ method: 'OPTIONS', headers: { origin } }, res);
+    assert.equal(res.statusCode, 204);
+    assert.equal(res.headers['Access-Control-Allow-Origin'], origin);
+
+    res = makeRes();
+    await handler({
+      method: 'POST',
+      headers: { origin, 'content-type': 'application/json', 'x-vercel-forwarded-for': '203.0.113.20' },
+      body: { username: `synthetic-${origin}`, password: 'synthetic' },
+    }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.headers['Access-Control-Allow-Origin'], origin);
+    assert.deepEqual(res.body, { semesters: [] });
+  }
+  assert.equal(calls, origins.length);
+});
+
+test('custom domain impostors are rejected before calling VSU', async () => {
+  let calls = 0;
+  const handler = createGradesHandler({ client: async () => { calls += 1; return { semesters: [] }; } });
+  for (const origin of [
+    'http://vsu-lens.m1vj.com',
+    'https://m1vj.com',
+    'https://evil.m1vj.com',
+    'https://evil.vsu-lens.m1vj.com',
+    'https://evilvsu-lens.m1vj.com',
+    'https://vsu-lens.m1vj.com.evil.example',
+  ]) {
+    for (const method of ['OPTIONS', 'POST']) {
+      const res = makeRes();
+      await handler({
+        method,
+        headers: { origin, 'content-type': 'application/json', 'x-vercel-forwarded-for': '203.0.113.21' },
+        body: { username: 'synthetic', password: 'synthetic' },
+      }, res);
+      assert.equal(res.statusCode, 403);
+      assert.equal(res.headers['Access-Control-Allow-Origin'], undefined);
+    }
+  }
+  assert.equal(calls, 0);
+});
+
 test('API handler throttles repeated attempts for the same username and IP', async () => {
   const handler = createGradesHandler({ client: async () => { throw Object.assign(new Error('no'), { code: 'AUTH' }); } });
   const headers = { origin: 'https://vsu-laude-lens.vercel.app', 'content-type': 'application/json', 'x-vercel-forwarded-for': '203.0.113.90' };

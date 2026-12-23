@@ -4,7 +4,7 @@ VSU Laude Lens is a stateless grade viewer and calculator. It does not create it
 
 ## Controls
 
-- Login requests are accepted only from the exact production origin and the two loopback development origins. Opaque `file://` origins and arbitrary Vercel preview domains are rejected before any VSU request.
+- Login requests are accepted only from the two exact production origins and the two loopback development origins. Opaque `file://` origins and arbitrary Vercel preview domains are rejected before any VSU request.
 - The login endpoint accepts only `POST` JSON, caps bodies at 4 KiB, allowlists the two credential fields, validates their types and lengths, returns generic errors, and disables caching.
 - Upstream traffic uses fixed HTTPS origins, a 15-second timeout, and rejects redirects. User input never controls an outbound URL.
 - Repeated attempts are throttled per hashed username-and-IP pair and per IP. Production also uses a Vercel Firewall rate-limit rule for `/api/grades` when the hosting plan supports it.
@@ -15,6 +15,6 @@ VSU Laude Lens is a stateless grade viewer and calculator. It does not create it
 
 ## Important boundary
 
-The downloaded single-file build supports the manual calculator but intentionally cannot submit VSU credentials. A local file has an opaque origin that any other local HTML file can share, so allowing it to call the public credential proxy would weaken origin isolation. Direct MyVSU login is available only at `https://vsu-laude-lens.vercel.app`.
+The downloaded single-file build supports the manual calculator but intentionally cannot submit VSU credentials. A local file has an opaque origin that any other local HTML file can share, so allowing it to call the public credential proxy would weaken origin isolation. The hosted app supports MyVSU login at `https://vsu-lens.m1vj.com` and `https://vsu-laude-lens.vercel.app`. Each address has its own browser storage. Grades saved at one address stay there.
 
 No web application can protect a password on a compromised device, browser, extension, or upstream VSU service. Students should use the hosted HTTPS URL, avoid shared devices, and close the page after use.

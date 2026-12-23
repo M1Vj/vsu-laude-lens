@@ -6,6 +6,7 @@ const MAX_PASSWORD = 160;
 const MAX_BODY_BYTES = 4_096;
 const ALLOWED_ORIGINS = new Set([
   'https://vsu-laude-lens.vercel.app',
+  'https://vsu-lens.m1vj.com',
   'http://localhost:3000',
   'http://127.0.0.1:3000',
 ]);

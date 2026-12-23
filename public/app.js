@@ -2,7 +2,7 @@ import { DEFAULT_THRESHOLDS, applyInclusion, calculateGwa, evaluateEligibility, 
 
 const $ = (selector) => document.querySelector(selector);
 const SNAPSHOT_KEY = 'vsu-laude-lens:normalized-snapshot:v1';
-const HOSTED_APP = 'https://vsu-laude-lens.vercel.app';
+const HOSTED_APP = 'https://vsu-lens.m1vj.com';
 const MAX_SNAPSHOT_SEMESTERS = 50;
 const MAX_SUBJECTS_PER_SEMESTER = 100;
 
