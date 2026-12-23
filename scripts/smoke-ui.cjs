@@ -136,6 +136,17 @@ async function checkPopulatedDashboard(page) {
     );
   }
 
+  const plotted = await page.locator('#history-chart a[data-jump]').evaluateAll(anchors =>
+    anchors.map(anchor => ({
+      y: anchor.querySelector('circle').getBoundingClientRect().top,
+      gwa: Number(anchor.querySelector('.plot-value').textContent),
+    })).sort((a, b) => a.gwa - b.gwa));
+  assert.equal(plotted.length, Number(baseline.semesters));
+  assert.ok(new Set(plotted.map(point => point.gwa)).size >= 2, 'fixture needs distinct averages');
+  plotted.slice(1).forEach((point, i) => {
+    if (point.gwa > plotted[i].gwa) assert.ok(plotted[i].y > point.y, 'lower GWA must plot lower');
+  });
+
   // Search by code across closed older terms.
   await page.fill('#subject-search', 'MATH 10');
   assert.equal(await visibleSemesters.count(), 2);

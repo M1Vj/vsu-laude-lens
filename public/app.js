@@ -231,12 +231,12 @@ function renderTrend() {
   const margin = compact ? 22 : 35;
   const width = Math.max(chart.clientWidth, terms.length * 44);
   const values = terms.map(term => term.gwa);
-  const high = Math.min(...values);
-  const low = Math.max(...values);
-  const center = (high + low) / 2;
-  const range = Math.max(.35, low - high);
+  const minGwa = Math.min(...values);
+  const maxGwa = Math.max(...values);
+  const center = (minGwa + maxGwa) / 2;
+  const range = Math.max(.35, maxGwa - minGwa);
   const step = (width - 2 * margin) / (terms.length - 1);
-  const points = terms.map(({ gwa }, i) => [margin + step * i, 72 + (gwa - center) * 80 / range]);
+  const points = terms.map(({ gwa }, i) => [margin + step * i, 72 - (gwa - center) * 80 / range]);
   const path = 'M' + points.map(([x,y]) => x + ',' + y).join(' L');
   const markers = terms.map(({ name, year, period, gwa, index }, i) => {
     const [x, y] = points[i];
