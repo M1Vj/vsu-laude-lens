@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Laude Lens sharing artwork</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    text-align: center;
+    color: #103f32;
+    background: url("../public/campus.svg") 0 bottom / 2304px 367px no-repeat,
+      radial-gradient(ellipse at 50% 42%, #fffbed 15%, #fff6d7 52%, transparent 80%),
+      linear-gradient(170deg, #e2efe5, #ffefbf 62%);
+  }
+  header { padding-top: 44px; display: flex; gap: 26px; align-items: center; justify-content: center; }
+  header::before, header::after {
+    content: "";
+    width: 94px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #c99b39);
+  }
+  header::after { transform: scaleX(-1); }
+  h1 { margin: 9px 0 12px; font: bold 96px/1.1 Georgia, serif; letter-spacing: -.015em; }
+  p { margin: 0; font: 500 35px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -.015em; }
+</style>
+<header><img src="../public/laude-lens.svg" width="94" height="94" alt=""></header>
+<h1>VSU Laude Lens</h1>
+<p>Calculate your GWA. Plan for Latin honors.</p>
+</html>
