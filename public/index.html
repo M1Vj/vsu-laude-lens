@@ -78,7 +78,7 @@
             </form>
             <div class="or">or</div>
             <button id="manual-mode" class="secondary-button" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2m3.8 0h.2m3.8 0h.2M8 16.5h.2m3.8 0h.2m3.8 0h.2"/></svg> Use manual calculator</button>
-            <a href="#privacy" class="privacy-note"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> Your password isn’t stored. Learn more</a>
+            <a href="#privacy" class="privacy-note"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> How we handle your sign-in details</a>
           </div>
         </div>
       </div>
@@ -129,7 +129,8 @@
           </details>
           <div id="privacy">
             <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> Sign-in and privacy</h3>
-            <p>Laude Lens is an independent student tool. Its server forwards your username and password to VSU to retrieve your grades. The app doesn’t save your password or keep a server copy of your grades.</p>
+            <p>Laude Lens is an independent student tool. When you import grades, our server forwards your username and password to MyVSU. We don’t save either one or keep a server copy of your grades.</p>
+            <p>To limit repeated sign-in attempts, our server temporarily keeps your IP address and a hash made from your username and IP address. Your browser may separately offer to save your login.</p>
             <p>Manual entries stay in your browser. Saving grades on this device is optional. On a shared device, leave that setting off. To remove a saved copy, choose Clear local data in Grade settings.</p>
           </div>
         </div>
@@ -236,6 +237,23 @@
       <p class="disclaimer">Laude Lens provides estimates. The VSU University Registrar determines your final GWA and honors eligibility.</p>
     </section>
   </main>
+
+  <dialog id="privacy-dialog" aria-labelledby="privacy-title" aria-describedby="privacy-promise privacy-explanation">
+    <form method="dialog">
+      <button class="icon-button" value="close" aria-label="Close privacy notice">×</button>
+      <svg class="privacy-shield" aria-hidden="true" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="32" fill="#e7f2eb"/>
+        <path d="M32 11c5 4 11 6 17 7v13c0 10-7 18-17 23-10-5-17-13-17-23V18c6-1 12-3 17-7Z" fill="#105440"/>
+        <path d="m24 32 5 5 11-12" fill="none" stroke="#fffdf4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 7q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9" fill="#e8aa38"/>
+      </svg>
+      <h2 id="privacy-title">Before you sign in</h2>
+      <p id="privacy-promise">Laude Lens doesn’t save your MyVSU username or password.</p>
+      <p id="privacy-explanation">When you import grades, our server forwards both to MyVSU to sign you in. You can also enter your grades without signing in.</p>
+      <button id="privacy-continue" class="primary-button" value="continue" autofocus>Got it</button>
+      <button id="privacy-manual" class="text-button" value="manual">Use manual calculator</button>
+    </form>
+  </dialog>
 
   <dialog id="calculation-dialog" aria-labelledby="calculation-title">
     <div class="settings-head">

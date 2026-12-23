@@ -3,12 +3,84 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const sampleSemesters = require('./sample-semesters.cjs');
 
+async function dismissPrivacyNotice(page, key) {
+  await page.waitForSelector('#privacy-dialog');
+  if (key) await page.keyboard.press(key);
+  else await page.click('#privacy-continue');
+  await page.waitForSelector('#privacy-dialog', { state: 'hidden' });
+}
+
+async function checkPrivacyNotice(context) {
+  const errors = [];
+  let gradeRequests = 0;
+  context.setDefaultTimeout(5000);
+  await context.route('**/api/grades', route => {
+    gradeRequests += 1;
+    return route.abort();
+  });
+  const open = async () => {
+    const page = await context.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('http://127.0.0.1:' + (Number(process.env.PORT) || 3000));
+    await page.waitForSelector('#privacy-dialog');
+    return page;
+  };
+  const assertAbsentAfterReload = async page => {
+    await page.reload();
+    assert.equal(await page.isVisible('#privacy-dialog'), false);
+  };
+
+  for (const key of [null, 'Escape']) {
+    const page = await open();
+    const dialog = page.locator('#privacy-dialog');
+    assert.ok(await dialog.evaluate(element => element.matches(':modal')));
+    assert.match(await dialog.innerText(), /doesn[’']t save your MyVSU username or password/i);
+    assert.match(await dialog.innerText(), /server forwards both to MyVSU/i);
+    assert.equal((await page.locator('#privacy-continue').innerText()).trim(), 'Got it');
+    await dismissPrivacyNotice(page, key);
+    assert.ok(await page.isVisible('#welcome'));
+    await assertAbsentAfterReload(page);
+    await page.click('#manual-mode');
+    await page.click('#logout');
+    await page.waitForSelector('#welcome');
+    assert.equal(await page.isVisible('#privacy-dialog'), false);
+    await page.close();
+  }
+
+  const manual = await open();
+  await manual.setViewportSize({ width: 320, height: 568 });
+  assert.ok(await manual.locator('#privacy-dialog').evaluate(el =>
+    el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
+  await manual.click('#privacy-manual');
+  await manual.waitForSelector('#dashboard');
+  assert.equal(await manual.isVisible('#privacy-dialog'), false);
+  assert.equal(await manual.isVisible('#welcome'), false);
+  await manual.click('#logout');
+  await assertAbsentAfterReload(manual);
+  const restricted = await context.newPage();
+  restricted.on('pageerror', error => errors.push(error.message));
+  await restricted.addInitScript(() => {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, name, { get() { throw new DOMException('Disabled', 'SecurityError'); } });
+    }
+  });
+  await restricted.goto(manual.url());
+  await restricted.click('#privacy-dialog .icon-button');
+  await restricted.click('#manual-mode');
+  await restricted.click('#logout');
+  assert.equal(await restricted.isVisible('#privacy-dialog'), false);
+  await restricted.close();
+  assert.equal(gradeRequests, 0);
+  assert.deepEqual(errors, []);
+}
+
 async function check(page) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/api/grades', route => route.abort());
   await page.goto('http://127.0.0.1:' + (Number(process.env.PORT) || 3000));
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await dismissPrivacyNotice(page, 'Escape');
   const read = selector => page.locator(selector).innerText();
   const add = async (code, units, grade, cancel = false) => {
     await page.click('#add-subject-open');
@@ -54,6 +126,7 @@ async function check(page) {
   await page.click('#clear-data');
   await page.reload();
   await page.waitForSelector('#welcome');
+  assert.equal(await page.isVisible('#privacy-dialog'), false);
   // Intercept every import. The earlier abort route remains a guard against real requests.
   async function mockImport(final) {
     const subjects = [{ code: 'TEST', units: 3, approved: true, credited: true, academic: true, final }];
@@ -90,6 +163,7 @@ async function checkPopulatedDashboard(page) {
   await page.route('**/api/grades', route => route.abort());
   await page.goto('http://127.0.0.1:' + (Number(process.env.PORT) || 3000));
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await dismissPrivacyNotice(page);
 
   const read = selector => page.locator(selector).innerText();
   const visibleSemesters = page.locator('#semester-list details.semester:visible');
@@ -106,6 +180,7 @@ async function checkPopulatedDashboard(page) {
   await page.click('#login-button');
   await page.waitForSelector('#dashboard');
   assert.equal(await page.inputValue('#password'), '');
+  assert.equal(await page.inputValue('#username'), '');
 
   const baseline = {
     gwa: await read('#cumulative-gwa'),
@@ -280,6 +355,7 @@ async function checkTrendScale(page) {
   }));
   await page.route('**/api/grades', route => route.fulfill({ json: { semesters } }));
   await page.goto('http://127.0.0.1:' + (Number(process.env.PORT) || 3000));
+  await dismissPrivacyNotice(page);
   await page.fill('#username', 'synthetic');
   await page.fill('#password', 'synthetic');
   await page.click('#login-button');
@@ -349,6 +425,12 @@ async function checkTrendScale(page) {
     page.setDefaultTimeout(5000);
     await check(page);
     await page.close();
+    const notice = await browser.newContext();
+    try {
+      await checkPrivacyNotice(notice);
+    } finally {
+      await notice.close();
+    }
     const isolated = await browser.newContext();
     try {
       const signedInPage = await isolated.newPage();

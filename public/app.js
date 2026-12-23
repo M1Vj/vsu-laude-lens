@@ -2,6 +2,7 @@ import { DEFAULT_THRESHOLDS, applyInclusion, calculateGwa, evaluateEligibility, 
 
 const $ = (selector) => document.querySelector(selector);
 const SNAPSHOT_KEY = 'vsu-laude-lens:normalized-snapshot:v1';
+const PRIVACY_NOTICE_KEY = 'vsu-laude-lens:privacy-notice:v1';
 const HOSTED_APP = 'https://vsu-lens.m1vj.com';
 const MAX_SNAPSHOT_SEMESTERS = 50;
 const MAX_SUBJECTS_PER_SEMESTER = 100;
@@ -18,6 +19,7 @@ let openStateInitialized = false;
 let loginInFlight = false;
 let manualIdCounter = 0;
 let fullTrendScale = false;
+let privacyNoticeShown = false;
 
 function normalizedPresetFlags(preset, includePe, includeNstp) {
   if (preset === 'legacy') return { includePe: false, includeNstp: false };
@@ -92,11 +94,26 @@ function syncSettingsUi() {
 }
 
 function showDashboard() {
+  $('#username').value = '';
   $('#welcome').hidden = true;
   $('#dashboard').hidden = false;
   render();
   $('#dashboard-title').focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function showPrivacyNotice() {
+  if (privacyNoticeShown || location.protocol === 'file:' || $('#welcome').hidden) return;
+  const dialog = $('#privacy-dialog');
+  try {
+    if (sessionStorage.getItem(PRIVACY_NOTICE_KEY) === 'seen') return;
+    sessionStorage.setItem(PRIVACY_NOTICE_KEY, 'seen');
+  } catch { /* When storage is blocked, remember only for this page. */ }
+  privacyNoticeShown = true;
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'manual') openManualMode();
+  }, { once: true });
+  dialog.showModal();
 }
 
 function openManualMode() {
@@ -138,6 +155,7 @@ function resetApp({ refresh = false } = {}) {
   syncTopActions();
   $('#welcome-title').focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'instant' });
+  showPrivacyNotice();
 }
 
 async function login(event) {
@@ -653,7 +671,10 @@ function loadSnapshot() {
     $('#remember-snapshot').checked = true;
     syncSettingsUi();
     showDashboard();
-  } catch { localStorage.removeItem(SNAPSHOT_KEY); }
+  } catch {
+    // A blocked storage API must not prevent the sign-in screen from loading.
+    try { localStorage.removeItem(SNAPSHOT_KEY); } catch { /* Storage unavailable. */ }
+  }
 }
 
 function download(name, type, content) {
@@ -797,4 +818,5 @@ if (sampleMode) {
   showDashboard();
 } else {
   loadSnapshot();
+  showPrivacyNotice();
 }

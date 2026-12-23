@@ -302,6 +302,17 @@ body:has(#settings-panel:not([hidden])) { overflow: hidden; }
 
 dialog { width: min(510px, calc(100% - 28px)); border: 0; border-radius: 20px; padding: 28px; box-shadow: 0 30px 90px rgba(13, 34, 23, .2); }
 dialog::backdrop { background: rgba(10, 25, 17, .36); backdrop-filter: blur(3px); }
+body:has(#privacy-dialog[open]) { overflow: hidden; }
+#privacy-dialog { width: min(448px, calc(100% - 32px)); text-align: center; padding: 30px clamp(20px, 6vw, 36px) 16px; }
+#privacy-dialog .icon-button { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; font-size: 24px; line-height: 1; }
+.privacy-shield { display: block; width: 60px; margin: 0 auto 16px; }
+#privacy-title { font-size: clamp(26px, 6vw, 32px); text-wrap: balance; }
+#privacy-dialog p { line-height: 1.5; text-wrap: pretty; }
+#privacy-promise { font-weight: 600; margin: 14px auto 8px; max-width: 32ch; }
+#privacy-explanation { font-size: 15px; color: var(--muted); }
+#privacy-continue, #privacy-manual { width: 100%; min-height: 46px; }
+#privacy-continue { margin-top: 22px; }
+#privacy-manual { font-weight: 600; font-size: 14px; margin-top: 4px; }
 .two-col { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
 .two-col label input { margin-top: 7px; }
 .dialog-actions { margin-top: 24px; display: flex; justify-content: flex-end; gap: 8px; }
