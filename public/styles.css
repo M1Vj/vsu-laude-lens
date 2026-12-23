@@ -171,6 +171,8 @@ header { background: white; }
 #unit-stat-strip > div + div { border-left: 1px solid #ffffff38; padding-left: 18px; }
 #unit-stat-strip strong { display: block; color: white; font-size: 21px; font-weight: 600; margin-bottom: 3px; }
 #trend { grid-column: span 7; align-self: stretch; padding-bottom: 12px; display: flex; flex-direction: column; }
+#trend-scale { color: var(--green); font-size: 13px; padding: 6px 10px; background: var(--green-soft); border-radius: 8px; }
+#trend-scale:hover { background: #d5ebdf; }
 #history-chart { display: flex; margin-top: 12px; flex: 1; min-width: 0; }
 #history-chart .plot-axis { flex: none; text-anchor: end; }
 .plot-scroll { flex: 1; overflow-x: auto; overflow-y: hidden; }
@@ -440,7 +442,7 @@ dialog::backdrop { background: rgba(10, 25, 17, .36); backdrop-filter: blur(3px)
   .subject-title { font-size: 12px; }
   .row-status { display: inline-block; }
   .grade-pending { font-size: 12px; }
-  #trend .panel-title > .muted { font-size: 12px; }
+  #trend-scale { font-size: 12px; padding: 6px 8px; }
   #trend { padding-inline: 14px; }
 }
 @media (max-width: 410px) {

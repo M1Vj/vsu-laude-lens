@@ -17,6 +17,7 @@ const openSemesters = new Set();
 let openStateInitialized = false;
 let loginInFlight = false;
 let manualIdCounter = 0;
+let fullTrendScale = false;
 
 function normalizedPresetFlags(preset, includePe, includeNstp) {
   if (preset === 'legacy') return { includePe: false, includeNstp: false };
@@ -128,6 +129,7 @@ function resetApp({ refresh = false } = {}) {
   $('#remember-snapshot').checked = false;
   $('#semester-list').replaceChildren();
   $('#history-chart').replaceChildren();
+  fullTrendScale = false;
   $('#calculation-detail').textContent = '';
   setPasswordVisibility(false);
   $('#dashboard').hidden = true;
@@ -212,13 +214,11 @@ function showCalculation() {
   $('#calculation-dialog').showModal();
 }
 
-// Each grade spans 90px up to 3.00 and 20px above it. Both segments meet at 3.00.
-function trendY(gwa) {
-  return 64 - (gwa - 3) * (gwa > 3 ? 20 : 90);
-}
-
-function trendGuides({ summa, magna, cum }) {
-  const grades = [[1], [summa, 'Summa'], [magna, 'Magna'], [cum, 'Cum Laude'], [2], [2.5], [3], [4], [5]];
+function trendGuides({ summa, magna, cum }, ceiling, trendY) {
+  const grades = [[1], [summa, 'Summa'], [magna, 'Magna'], [cum, 'Cum Laude'], [2]];
+  for (const grade of [2.5, 3, 4, 5]) {
+    if (grade <= ceiling) grades.push([grade]);
+  }
   let previous = Infinity;
   return grades.map(([grade, honor]) => {
     const y = trendY(grade);
@@ -239,6 +239,8 @@ function renderTrend() {
   })).filter(term => term.gwa !== null);
   $('#trend-note').hidden = true;
   $('#trend-key').hidden = !terms.length;
+  const scaleButton = $('#trend-scale');
+  scaleButton.hidden = true;
   if (!terms.length) {
     chart.innerHTML = '<p class="trend-empty">Your chart will appear when a semester has counted grades.</p>';
     return;
@@ -247,6 +249,17 @@ function renderTrend() {
   if (terms.every(term => /^\d{4}/.test(term.year) && Number.isFinite(Number(term.period)))) {
     terms.sort((a, b) => parseInt(a.year, 10) - parseInt(b.year, 10) || a.period - b.period);
   }
+  // Keep all honors cutoffs visible and omit unused rows above the grades.
+  const highestNumber = Math.max(...terms.map(term => term.gwa));
+  const fit = [2, 2.5, 3, 5].find(limit => highestNumber <= limit) ?? 5;
+  const ceiling = fullTrendScale ? 5 : fit;
+  scaleButton.hidden = fit === 5;
+  scaleButton.textContent = fullTrendScale ? 'Fit grades' : 'Full scale';
+  $('#trend-compression').hidden = ceiling !== 5;
+  // The full scale reserves 40px for 3–5. Smaller ranges use the entire plot.
+  const trendY = gwa => ceiling === 5
+    ? 64 - (gwa - 3) * (gwa > 3 ? 20 : 90)
+    : 244 - (gwa - 1) * 220 / (ceiling - 1);
   const axisWidth = 112;
   // Show whole semesters at either end of the scroll area.
   const available = Math.max(50, chart.clientWidth - axisWidth);
@@ -256,7 +269,7 @@ function renderTrend() {
   const compact = step < 74;
   const points = terms.map(({ gwa }, i) => [step * (i + .5), trendY(gwa)]);
   const path = 'M' + points.map(([x,y]) => x + ',' + y).join(' L');
-  const guides = trendGuides(state.settings.thresholds);
+  const guides = trendGuides(state.settings.thresholds, ceiling, trendY);
   const axis = guides.map(({ label, labelY, y, style }) =>
     `<g class="${style}"><text x="${axisWidth - 12}" y="${labelY}" dy=".34em">${label}</text>
       <path d="M${axisWidth - 9} ${labelY} L${axisWidth} ${y}"/></g>`).join('');
@@ -281,7 +294,7 @@ function renderTrend() {
   }).join('');
   chart.innerHTML = `<svg class="plot-axis" width="${axisWidth}" height="290" role="group" aria-label="GWA and honors cutoffs">${axis}</svg>
     <div class="plot-scroll"><svg class="${compact ? 'compact' : ''}" width="${width}" height="290" role="group" aria-label="Select a semester to see its subjects">
-      <rect class="plot-danger" y="${trendY(5)}" width="${width}" height="${trendY(3) - trendY(5)}"/>
+      ${ceiling === 5 ? `<rect class="plot-danger" y="${trendY(5)}" width="${width}" height="${trendY(3) - trendY(5)}"/>` : ''}
       ${lines}
       <path d="${path}" stroke="#13664d" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
       ${markers}</svg></div>`;
@@ -693,6 +706,10 @@ $('#review-grades').addEventListener('click', () => {
   selectView('records');
   setFilter('review');
   $('#record-filter').focus();
+});
+$('#trend-scale').addEventListener('click', () => {
+  fullTrendScale = !fullTrendScale;
+  renderTrend();
 });
 $('#history-chart').addEventListener('click', event => {
   const link = event.target.closest('[data-jump]');

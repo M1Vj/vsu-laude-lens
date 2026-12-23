@@ -148,6 +148,22 @@ async function checkPopulatedDashboard(page) {
   plotted.slice(1).forEach((point, i) => {
     if (point.gwa > plotted[i].gwa) assert.ok(plotted[i].y > point.y, 'lower GWA must plot lower');
   });
+  const chartLines = () => page.locator('#history-chart line[data-grade]').evaluateAll(
+    lines => lines.map(line => Number(line.dataset.grade)),
+  );
+  const plotHeight = () => page.locator('#history-chart circle').evaluateAll(circles => {
+    const positions = circles.map(circle => Number(circle.getAttribute('cy')));
+    return Math.max(...positions) - Math.min(...positions);
+  });
+  assert.deepEqual(await chartLines(), [1, 1.2, 1.45, 1.75, 2]);
+  const fitHeight = await plotHeight();
+  await page.getByRole('button', { name: 'Full scale' }).click();
+  assert.deepEqual(await chartLines(), [1, 1.2, 1.45, 1.75, 2, 2.5, 3, 4, 5]);
+  assert.ok(fitHeight > 2 * await plotHeight(), 'fitted view should spread out the sample grades');
+  await page.getByRole('button', { name: 'Fit grades' }).click();
+  assert.equal(await plotHeight(), fitHeight);
+  assert.equal(await page.locator('#history-chart .plot-danger').count(), 0);
+  await assertTotalsUnchanged();
 
   // Search by code across closed older terms.
   await page.fill('#subject-search', 'MATH 10');
