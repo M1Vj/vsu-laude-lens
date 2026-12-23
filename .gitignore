@@ -1,0 +1,8 @@
+.DS_Store
+.vercel
+node_modules
+coverage
+.playwright-cli
+.env
+.env.*
+/VSU-Laude-Lens.html

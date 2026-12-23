@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5135">
+  <meta name="description" content="Calculate your general weighted average (GWA) and plan for Latin honors at Visayas State University. Import MyVSU grades or enter them manually.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VSU Laude Lens">
+  <meta property="og:description" content="Check your GWA and see what grades you need for Latin honors.">
+  <meta property="og:image" content="https://vsu-laude-lens.vercel.app/laude-lens-logo.png?v=20261223">
+  <meta name="twitter:card" content="summary">
+  <title>VSU Laude Lens</title>
+  <link rel="icon" type="image/svg+xml" href="/laude-lens.svg">
+  <link rel="apple-touch-icon" href="/laude-lens-logo.png?v=20261223">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="topbar wrap">
+      <a class="brand" href="#" aria-label="VSU Laude Lens home">
+        <img src="/laude-lens.svg" alt="" width="46" height="46">
+        Laude Lens
+      </a>
+      <nav aria-label="Planner guide">
+        <button id="menu" class="icon-button" aria-expanded="false" aria-controls="guide-links" aria-label="Menu"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        <div id="guide-links">
+          <a href="#how">How it works</a>
+          <a href="#honors">Honors guide</a>
+          <a href="#questions">FAQs</a>
+          <a href="#privacy"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> Privacy</a>
+        </div>
+      </nav>
+      <div class="top-actions">
+        <button id="settings-toggle" class="dashboard-only" hidden type="button" aria-controls="settings-panel" aria-expanded="false" aria-label="Open grade settings"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg><span>Grade settings</span></button>
+        <button id="logout" class="dashboard-only" hidden type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m-1-8h12m-5-5 5 5-5 5"/></svg><span>Log out</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="welcome" aria-labelledby="welcome-title">
+      <div class="hero">
+        <div class="wrap welcome">
+          <div class="welcome-copy">
+            <p class="eyebrow">For Visayas State University students</p>
+            <h1 id="welcome-title" tabindex="-1">Plan your path to<br>Latin honors.</h1>
+            <p class="lede">Calculate your general weighted average (GWA) and see what grades you need in your remaining units to reach your honors goal.</p>
+          </div>
+          <div class="login-card" id="start">
+            <h2>Sign in with MyVSU</h2>
+            <p class="muted">Laude Lens sends your sign-in details to VSU to import your available semesters.</p>
+            <form id="login-form" method="post">
+              <label for="username">MyVSU username</label>
+              <div class="field">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
+                <input id="username" name="username" autocomplete="username" placeholder="Enter your username" maxlength="80" required>
+              </div>
+              <label for="password">Password</label>
+              <div class="field">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" maxlength="160" required>
+                <button id="show-password" type="button" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="m3 3 18 18"/></svg></button>
+              </div>
+              <label class="check-row" id="refresh-save" hidden><input id="refresh-remember" type="checkbox">Update my saved grades on this device</label>
+              <button id="login-button" class="primary-button" type="submit" disabled>Load my grades</button>
+              <p id="login-status" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <div class="or">or</div>
+            <button id="manual-mode" class="secondary-button" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2m3.8 0h.2m3.8 0h.2M8 16.5h.2m3.8 0h.2m3.8 0h.2"/></svg> Use manual calculator</button>
+            <a href="#privacy" class="privacy-note"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> Your password isn’t stored. Learn more</a>
+          </div>
+        </div>
+      </div>
+      <section class="wrap guide" id="how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></svg><h3>Add your grades</h3><p>Import your available semesters from MyVSU or enter each subject, grade and unit count by hand. Manual entry needs no login.</p></li>
+          <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2m3.8 0h.2m3.8 0h.2M8 16.5h.2m3.8 0h.2m3.8 0h.2"/></svg><h3>Check your GWA</h3><p>Review each semester and choose which subjects count. Pending grades stay visible without affecting your average.</p></li>
+          <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 7-7m0 0V3l3-2v3h3l-3 3z"/></svg><h3>Plan for honors</h3><p>Enter the units you still need to complete. Compare the average you’ll need for each honors range.</p></li>
+        </ol>
+      </section>
+      <section id="honors" aria-labelledby="honors-title">
+        <div class="wrap guide split">
+          <div>
+            <h2 id="honors-title">Latin honors guide</h2>
+            <p>Lower grades are better on this scale. The planner compares your cumulative GWA with these default ranges. You can change the cutoffs in Grade settings.</p>
+            <p><strong>Being in range is only an estimate.</strong> The VSU University Registrar determines eligibility under the rules for your batch.</p>
+          </div>
+          <table>
+            <thead><tr><th>Latin honor</th><th>Default GWA range</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Summa Cum Laude</th><td>1.000 – 1.200</td></tr>
+              <tr><th scope="row">Magna Cum Laude</th><td>1.201 – 1.450</td></tr>
+              <tr><th scope="row">Cum Laude</th><td>1.451 – 1.750</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="questions" class="wrap guide split" aria-labelledby="faq-title">
+        <h2 id="faq-title">Common questions</h2>
+        <div class="answers">
+          <details open>
+            <summary>How is my GWA calculated?</summary>
+            <p>Multiply each included grade by its units, add the results, then divide by the total counted units. A 3-unit subject with a grade of 1.50 carries more weight than a 2-unit subject with a grade of 2.00.</p>
+            <p class="example">(1.50 × 3 + 2.00 × 2) ÷ 5 = <strong>1.700 GWA</strong></p>
+          </details>
+          <details>
+            <summary>What does the required average mean?</summary>
+            <p>It’s the highest numerical average you can earn across your remaining units and still meet a cutoff. With a 1.800 GWA over 60 units and 30 units left, you’d need 1.650 or better to finish at 1.750. Individual grades can vary. The planner rounds the required average down to three decimals so rounding won’t put you over the cutoff.</p>
+          </details>
+          <details>
+            <summary>Do PE and NSTP count?</summary>
+            <p>The default legacy setting excludes both. The new-student setting includes PE and excludes NSTP. Use Custom in Grade settings to choose each one, or change a subject’s Count checkbox. Confirm which rules apply to your batch with the Registrar.</p>
+          </details>
+          <details>
+            <summary>Why might my eligibility need review?</summary>
+            <p>A failed, conditional or incomplete grade can matter even if your GWA falls within range. The planner checks academic grade history separately, including subjects you uncheck. Ask the Registrar about any flagged records.</p>
+          </details>
+          <div id="privacy">
+            <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> Sign-in and privacy</h3>
+            <p>Laude Lens is an independent student tool. Its server forwards your username and password to VSU to retrieve your grades. The app doesn’t save your password or keep a server copy of your grades.</p>
+            <p>Manual entries stay in your browser. Saving grades on this device is optional. On a shared device, leave that setting off. To remove a saved copy, choose Clear local data in Grade settings.</p>
+          </div>
+        </div>
+      </section>
+      <footer><div class="wrap"><span>Laude Lens is an unofficial planner for VSU students.</span><a href="#start">Back to calculator ↑</a></div></footer>
+    </section>
+
+    <section id="dashboard" class="dashboard" hidden aria-labelledby="dashboard-title">
+      <div class="dashboard-heading">
+        <h1 id="dashboard-title" tabindex="-1"><span>Academic </span>overview</h1>
+        <div class="source">
+          <span id="sync-note"></span>
+          <button id="refresh-all" class="dashboard-only" hidden type="button" title="Sign in again to refresh grades" aria-label="Refresh grades"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 16-5l2 2m0-5v5h-5M21 13a9 9 0 0 1-16 5l-2-2m0 5v-5h5"/></svg></button>
+        </div>
+      </div>
+
+      <div id="overview-card" class="dashboard-grid" data-view="records">
+        <section id="overview-primary" aria-label="Academic totals">
+          <div class="gwa-head">
+            <span>Cumulative GWA</span>
+            <button id="explain-gwa" type="button" aria-label="How your GWA is calculated"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
+          </div>
+          <strong id="cumulative-gwa">—</strong>
+          <p id="honor-standing">Awaiting grades</p>
+          <div id="unit-stat-strip">
+            <div><strong id="counted-units">0</strong>Counted units</div>
+            <div><button id="pending-link" type="button"><strong id="pending-units">0</strong>Pending units</button></div>
+            <div><strong id="record-count">0</strong>Semesters</div>
+          </div>
+        </section>
+        <div class="view-switch" role="group" aria-label="Dashboard section">
+          <button type="button" data-view="records" aria-controls="records" aria-pressed="true">Grades</button>
+          <button type="button" data-view="planner" aria-controls="overview-planner" aria-pressed="false">Honors</button>
+          <button type="button" data-view="trend" aria-controls="trend" aria-pressed="false">Trend</button>
+        </div>
+        <section id="trend" class="panel" aria-labelledby="trend-title">
+          <div class="panel-title">
+            <h2 id="trend-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 17 7-7 4 4 7-9m-6 0h6v6"/></svg> Semester GWA</h2>
+            <span class="muted">Lower is better</span>
+          </div>
+          <div id="history-chart"></div>
+          <p id="trend-note" hidden>Scroll for more semesters. Select a point to view its grades.</p>
+        </section>
+
+        <section id="records" class="panel" aria-labelledby="records-title">
+          <div id="record-toolbar" class="panel-title">
+            <h2 id="records-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></svg> Grades</h2>
+            <div class="record-actions">
+              <details id="exports">
+                <summary aria-label="Export grades" title="Export grades"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg><span>Export</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <div>
+                  <button id="export-csv" type="button">Export CSV</button>
+                  <button id="export-json" type="button">Export JSON</button>
+                </div>
+              </details>
+              <button id="add-subject-open" class="primary-button" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg> Add subject</button>
+            </div>
+          </div>
+          <div id="record-tools">
+            <div class="field">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="subject-search" aria-label="Search subjects by code or title" type="search" placeholder="Search subjects" autocomplete="off">
+            </div>
+            <select id="record-filter" aria-label="Filter subjects">
+              <option value="all">All subjects</option>
+              <option value="pending">Pending</option>
+              <option value="excluded">Excluded</option>
+              <option value="review">For review</option>
+            </select>
+          </div>
+          <div id="filter-summary" hidden>
+            <span id="match-count" role="status"></span>
+            <button id="clear-filters" type="button">Clear filters</button>
+          </div>
+          <p id="no-results" hidden>No subjects match. Try a different code or filter.</p>
+          <div id="semester-list"></div>
+          <div id="empty-record">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></svg>
+            <h3>Start with one subject</h3>
+            <p>Add a course and its units. You can leave the grade blank until it’s posted.</p>
+          </div>
+        </section>
+
+        <section id="overview-planner" class="panel" aria-labelledby="planner-title">
+          <div class="panel-title">
+            <h2 id="planner-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m7 14-2 8 7-3 7 3-2-8"/></svg> Honors planner</h2>
+            <button id="explain-honors" type="button" aria-label="How the honors planner works"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
+          </div>
+          <p class="planner-help" id="planner-help">Enter the units you have left to see the average you’ll need for each honor.</p>
+          <label class="unit-input" for="remaining-units">Remaining units
+            <input id="remaining-units" aria-describedby="planner-help" type="number" min="0" max="300" step="0.5" placeholder="e.g. 30" inputmode="decimal">
+          </label>
+          <div id="target-cards" aria-live="polite"></div>
+          <div id="eligibility-status" data-state="pending" role="status">
+            <span class="eligibility-icon" aria-hidden="true"></span>
+            <div>
+              <strong id="eligibility-label">Eligibility check pending</strong>
+              <p id="eligibility-detail"></p>
+              <button id="review-grades" hidden type="button">View flagged subjects</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="disclaimer">Laude Lens provides estimates. The VSU University Registrar determines your final GWA and honors eligibility.</p>
+    </section>
+  </main>
+
+  <dialog id="calculation-dialog" aria-labelledby="calculation-title">
+    <div class="settings-head">
+      <h2 id="calculation-title">How your GWA works</h2>
+      <form method="dialog"><button class="icon-button" aria-label="Close">×</button></form>
+    </div>
+    <p id="calculation-detail"></p>
+    <p>Each included grade is multiplied by its units. The sum of these points divided by counted units gives your GWA. Lower is better.</p>
+    <p id="batch-note"></p>
+    <p>Use the Count checkbox to adjust individual subjects. A failed, conditional or incomplete grade can still affect eligibility even when excluded from your GWA.</p>
+    <p>For honors planning, enter the units still to be graded, including pending units you expect to count. The required average is rounded down to three decimals.</p>
+  </dialog>
+
+  <aside id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="settings-head">
+      <div><p class="eyebrow">Preferences</p><h2 id="settings-title">Grade settings</h2></div>
+      <button id="settings-close" class="icon-button" type="button" aria-label="Close settings">×</button>
+    </div>
+    <fieldset>
+      <legend>Which courses count?</legend>
+      <p class="choice-help">Choose your batch rule. Changes apply immediately. Individual Count selections take priority.</p>
+      <label class="choice"><input id="preset-legacy" type="radio" name="preset" value="legacy" checked><span><strong>Legacy batch</strong><small>Exclude PE and NSTP</small></span></label>
+      <label class="choice"><input id="preset-new" type="radio" name="preset" value="new"><span><strong>New-student batch</strong><small>Include PE, exclude NSTP</small></span></label>
+      <label class="choice"><input id="preset-custom" type="radio" name="preset" value="custom"><span><strong>Custom</strong><small>Choose each rule</small></span></label>
+    </fieldset>
+    <div id="custom-rules" hidden>
+      <label class="check-row"><input id="include-pe" type="checkbox"><span>Include Physical Education (PE)</span></label>
+      <label class="check-row"><input id="include-nstp" type="checkbox"><span>Include NSTP</span></label>
+    </div>
+    <fieldset>
+      <legend>Maximum GWA for each honor</legend>
+      <div class="threshold-row"><label for="summa-threshold">Summa Cum Laude</label><input id="summa-threshold" type="number" min="1" max="2" step="0.001" value="1.200"></div>
+      <div class="threshold-row"><label for="magna-threshold">Magna Cum Laude</label><input id="magna-threshold" type="number" min="1" max="2" step="0.001" value="1.450"></div>
+      <div class="threshold-row"><label for="cum-threshold">Cum Laude</label><input id="cum-threshold" type="number" min="1" max="2" step="0.001" value="1.750"></div>
+    </fieldset>
+    <div id="storage-settings">
+    <label class="check-row"><input id="remember-snapshot" type="checkbox"><span>Remember my grades on this device</span></label>
+    <button id="clear-data" class="danger-button" type="button">Clear local data</button>
+    <p class="planner-help">Saved grades reopen the next time you visit, even after you exit. Clear local data to remove the saved copy.</p>
+    </div>
+  </aside>
+  <div id="settings-scrim" class="scrim" hidden></div>
+
+  <dialog id="subject-dialog" aria-labelledby="add-title">
+    <form id="subject-form" method="dialog">
+      <div class="settings-head">
+        <div><p class="eyebrow">Manual record</p><h2 id="add-title">Add a subject</h2></div>
+        <button type="button" class="icon-button" value="cancel" aria-label="Close">×</button>
+      </div>
+      <label id="term-picker" hidden>Semester
+        <select id="existing-term"></select>
+      </label>
+      <label id="new-term">Semester name
+        <input id="manual-semester" maxlength="160" required pattern=".*\S.*" placeholder="e.g. 2025–2026 · First Semester">
+      </label>
+      <div class="two-col">
+        <label for="manual-code">Course code<input id="manual-code" maxlength="80" required pattern=".*\S.*" placeholder="CMSC 21"></label>
+        <label for="manual-units">Units<input id="manual-units" type="number" min="0.5" max="12" step="0.5" required value="3"></label>
+      </div>
+      <label for="manual-title">Subject title<input id="manual-title" maxlength="240" placeholder="Data Structures"></label>
+      <label for="manual-grade">Final grade<input id="manual-grade" type="number" min="1" max="5" step="0.001" placeholder="Leave blank if pending"></label>
+      <div class="dialog-actions"><button type="button" class="secondary-button" value="cancel">Cancel</button><button class="primary-button" value="default">Add subject</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/guide.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
