@@ -212,6 +212,25 @@ function showCalculation() {
   $('#calculation-dialog').showModal();
 }
 
+// Each grade spans 90px up to 3.00 and 20px above it. Both segments meet at 3.00.
+function trendY(gwa) {
+  return 64 - (gwa - 3) * (gwa > 3 ? 20 : 90);
+}
+
+function trendGuides({ summa, magna, cum }) {
+  const grades = [[1], [summa, 'Summa'], [magna, 'Magna'], [cum, 'Cum Laude'], [2], [2.5], [3], [4], [5]];
+  let previous = Infinity;
+  return grades.map(([grade, honor]) => {
+    const y = trendY(grade);
+    // Custom cutoffs can be just .001 apart. Shift labels only, never the lines.
+    const labelY = Math.min(y, previous - 17);
+    previous = labelY;
+    const style = honor ? 'guide-honor' : grade === 5 ? 'guide-limit' : grade === 3 ? 'guide-three' : '';
+    const label = honor ? honor + ' ' + formatGwa(grade) : grade.toFixed(2);
+    return { grade, y, labelY, style, label };
+  });
+}
+
 function renderTrend() {
   const chart = $('#history-chart');
   if (!chart.clientWidth || $('#dashboard').hidden) return;
@@ -219,52 +238,56 @@ function renderTrend() {
     index, name: term.name, year: term.year, period: term.period, gwa: semesterMetrics(term).gwa,
   })).filter(term => term.gwa !== null);
   $('#trend-note').hidden = true;
-  if (terms.length < 2) {
-    chart.innerHTML = '<p class="trend-empty">Your trend will appear when two semesters have counted grades.</p>';
+  $('#trend-key').hidden = !terms.length;
+  if (!terms.length) {
+    chart.innerHTML = '<p class="trend-empty">Your chart will appear when a semester has counted grades.</p>';
     return;
   }
   // Preserve entry order for undated manual records. Imported terms can arrive newest first.
   if (terms.every(term => /^\d{4}/.test(term.year) && Number.isFinite(Number(term.period)))) {
     terms.sort((a, b) => parseInt(a.year, 10) - parseInt(b.year, 10) || a.period - b.period);
   }
-  const compact = chart.clientWidth / terms.length < 68;
-  const margin = compact ? 22 : 35;
-  const width = Math.max(chart.clientWidth, terms.length * 44);
-  const values = terms.map(term => term.gwa);
-  const minGwa = Math.min(...values);
-  const maxGwa = Math.max(...values);
-  const center = (minGwa + maxGwa) / 2;
-  const range = Math.max(.35, maxGwa - minGwa);
-  const step = (width - 2 * margin) / (terms.length - 1);
-  const points = terms.map(({ gwa }, i) => [margin + step * i, 72 - (gwa - center) * 80 / range]);
+  const axisWidth = 112;
+  // Show whole semesters at either end of the scroll area.
+  const available = Math.max(50, chart.clientWidth - axisWidth);
+  const visible = Math.min(terms.length, Math.floor(available / 50));
+  const step = available / visible;
+  const width = step * terms.length;
+  const compact = step < 74;
+  const points = terms.map(({ gwa }, i) => [step * (i + .5), trendY(gwa)]);
   const path = 'M' + points.map(([x,y]) => x + ',' + y).join(' L');
+  const guides = trendGuides(state.settings.thresholds);
+  const axis = guides.map(({ label, labelY, y, style }) =>
+    `<g class="${style}"><text x="${axisWidth - 12}" y="${labelY}" dy=".34em">${label}</text>
+      <path d="M${axisWidth - 9} ${labelY} L${axisWidth} ${y}"/></g>`).join('');
+  const lines = guides.map(({ grade, y, style }) =>
+    `<line class="${style}" data-grade="${grade}" x1="0" x2="${width}" y1="${y}" y2="${y}"/>`).join('');
   const markers = terms.map(({ name, year, period, gwa, index }, i) => {
     const [x, y] = points[i];
     const label = String(period) === '1' ? (compact ? '1st' : '1st Sem')
       : String(period) === '2' ? (compact ? '2nd' : '2nd Sem') : name;
-    const limit = compact ? 5 : 10;
+    const limit = compact ? 6 : 10;
     const short = label.length > limit ? label.slice(0, limit - 1) + '…' : label;
     const shortYear = String(year || '').replace(/^(\d{4})\s*[-–/]\s*\d{2}(\d{2})$/, '$1–$2');
     const title = escapeHtml(`${name} ${year || ''}, GWA ${formatGwa(gwa)}`);
-    return `<a href="#term-${index}" data-jump="${index}" aria-label="View ${title}">
+    return `<a href="#term-${index}" data-jump="${index}" class="${gwa > 3 ? 'above-three' : ''}" aria-label="View ${title}">
       <title>${title}</title>
-      <rect x="${x - margin}" y="0" width="${margin * 2}" height="183" fill="transparent"/>
+      <rect x="${x - step / 2}" y="0" width="${step}" height="290" fill="transparent"/>
       <circle cx="${x}" cy="${y}" r="5"/>
-      <text class="plot-value" x="${x}" y="${y - 14}">${formatGwa(gwa)}</text>
-      <text x="${x}" y="154">${escapeHtml(short)}</text>
-      <text class="plot-year" x="${x}" y="171">${escapeHtml(compact ? shortYear.slice(-5) : shortYear.slice(0, 10))}</text>
+      <text class="plot-value" x="${x}" y="${y - 11}">${formatGwa(gwa)}</text>
+      <text x="${x}" y="266">${escapeHtml(short)}</text>
+      <text class="plot-year" x="${x}" y="282">${escapeHtml(compact ? shortYear.slice(-5) : shortYear.slice(0, 10))}</text>
     </a>`;
   }).join('');
-  chart.innerHTML = `<svg class="${compact ? 'compact' : ''}" viewBox="0 0 ${width} 184" width="${width}" height="184" role="group" aria-label="Select a semester to see its subjects">
-    <defs><linearGradient id="tint" x2="0" y2="1">
-      <stop stop-color="#46aa83" stop-opacity=".27"/><stop offset="1" stop-color="#46aa83" stop-opacity=".015"/>
-    </linearGradient></defs>
-    ${[32,66,100,134].map(y => `<path d="M10 ${y}H${width-10}" stroke="#dfe9e2" stroke-dasharray="4 4"/>`).join('')}
-    <path d="${path} V134 H${margin}Z" fill="url(#tint)"/>
-    <path d="${path}" stroke="#22825f" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
-    ${markers}</svg>`;
-  $('#trend-note').hidden = chart.scrollWidth <= chart.clientWidth;
-  chart.scrollLeft = chart.scrollWidth;
+  chart.innerHTML = `<svg class="plot-axis" width="${axisWidth}" height="290" role="group" aria-label="GWA and honors cutoffs">${axis}</svg>
+    <div class="plot-scroll"><svg class="${compact ? 'compact' : ''}" width="${width}" height="290" role="group" aria-label="Select a semester to see its subjects">
+      <rect class="plot-danger" y="${trendY(5)}" width="${width}" height="${trendY(3) - trendY(5)}"/>
+      ${lines}
+      <path d="${path}" stroke="#13664d" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+      ${markers}</svg></div>`;
+  const scroll = chart.querySelector('.plot-scroll');
+  $('#trend-note').hidden = scroll.scrollWidth <= scroll.clientWidth;
+  scroll.scrollLeft = scroll.scrollWidth;
 }
 
 function setFilter(filter = 'all') {

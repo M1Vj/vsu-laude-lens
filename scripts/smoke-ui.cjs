@@ -136,8 +136,10 @@ async function checkPopulatedDashboard(page) {
     );
   }
 
-  const plotted = await page.locator('#history-chart a[data-jump]').evaluateAll(anchors =>
-    anchors.map(anchor => ({
+  // ResizeObserver replaces the SVG after switching back from the mobile view.
+  await page.waitForSelector('#history-chart circle');
+  const plotted = await page.evaluate(() =>
+    [...document.querySelectorAll('#history-chart a[data-jump]')].map(anchor => ({
       y: anchor.querySelector('circle').getBoundingClientRect().top,
       gwa: Number(anchor.querySelector('.plot-value').textContent),
     })).sort((a, b) => a.gwa - b.gwa));
@@ -251,6 +253,79 @@ async function checkPopulatedDashboard(page) {
   assert.deepEqual(errors, []);
 }
 
+async function checkTrendScale(page) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const grades = [1, 2, 3, 3.25, 3.5, 5];
+  const semesters = grades.map((grade, i) => ({
+    id: `scale-${i}`,
+    name: `Term ${i + 1}`,
+    subjects: [{ code: `TEST ${i}`, units: 3, approved: true, credited: true, academic: true, final: grade }],
+  }));
+  await page.route('**/api/grades', route => route.fulfill({ json: { semesters } }));
+  await page.goto('http://127.0.0.1:' + (Number(process.env.PORT) || 3000));
+  await page.fill('#username', 'synthetic');
+  await page.fill('#password', 'synthetic');
+  await page.click('#login-button');
+  await page.waitForSelector('#history-chart circle');
+
+  assert.deepEqual(
+    await page.locator('#history-chart .plot-value').allTextContents(),
+    grades.map(grade => grade.toFixed(3)),
+  );
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.1, `${actual} != ${expected}`);
+  const cy = await page.locator('#history-chart a[data-jump] circle')
+    .evaluateAll(circles => circles.map(circle => Number(circle.getAttribute('cy'))));
+  assert.equal(cy.length, grades.length);
+  const [one, two, three, threeQuarter, threeHalf, five] = cy;
+  assert.ok(one > three && three > five, 'lower numeric grades must plot lower');
+  assert.ok(three - five < one - three, 'grades above 3 must be compressed');
+  near(two, (one + three) / 2);
+  near(threeQuarter, three + (five - three) * 0.125);
+  near(threeHalf, three + (five - three) * 0.25);
+
+  const lines = async () => new Map(await page.locator('#history-chart line[data-grade]').evaluateAll(elements =>
+    elements.map(line => [Number(line.getAttribute('data-grade')), Number(line.getAttribute('y1'))]),
+  ));
+  const assertLines = async thresholds => {
+    const positions = await lines();
+    near(positions.get(1), one);
+    near(positions.get(3), three);
+    near(positions.get(5), five);
+    for (const grade of thresholds) near(positions.get(grade), one + (three - one) * (grade - 1) / 2);
+  };
+  await assertLines([1.2, 1.45, 1.75]);
+
+  const danger = page.locator('#history-chart rect.plot-danger');
+  const top = Number(await danger.getAttribute('y'));
+  near(top, five);
+  near(top + Number(await danger.getAttribute('height')), three);
+
+  await page.click('#settings-toggle');
+  await page.fill('#cum-threshold', '1.900');
+  await page.locator('#cum-threshold').blur();
+  await assertLines([1.2, 1.45, 1.9]);
+  assert.equal((await lines()).has(1.75), false);
+  await page.fill('#cum-threshold', '1.750');
+  await page.locator('#cum-threshold').blur();
+  await assertLines([1.2, 1.45, 1.75]);
+  await page.click('#settings-close');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.click('button[data-view="trend"]');
+  await page.waitForFunction(() => document.querySelector('.plot-scroll')?.scrollLeft > 0);
+  const axis = page.locator('#history-chart .plot-axis');
+  assert.match(await axis.textContent(), /Cum Laude 1\.750/);
+  assert.ok(await axis.evaluate(svg => [...svg.querySelectorAll('text')].every(
+    label => label.getBBox().x >= 0,
+  )), 'guide labels must fit the mobile axis');
+  const beforeScroll = await axis.boundingBox();
+  await page.locator('.plot-scroll').evaluate(scroller => { scroller.scrollLeft = 0; });
+  assert.deepEqual(await axis.boundingBox(), beforeScroll);
+  await page.click('#history-chart a[data-jump="0"]');
+  assert.ok(await page.isVisible('#term-0[open] table'));
+  assert.deepEqual(errors, []);
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
@@ -265,6 +340,14 @@ async function checkPopulatedDashboard(page) {
       await checkPopulatedDashboard(signedInPage);
     } finally {
       await isolated.close();
+    }
+    const scale = await browser.newContext();
+    try {
+      const scalePage = await scale.newPage();
+      scalePage.setDefaultTimeout(5000);
+      await checkTrendScale(scalePage);
+    } finally {
+      await scale.close();
     }
     console.log('Planner UI smoke check passed.');
   } finally {
